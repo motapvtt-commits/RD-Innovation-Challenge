@@ -1,0 +1,34 @@
+{
+  "type": "object",
+  "properties": {
+    "summary": {"type": "string"},
+    "have": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "requirement": {"type": "string"},
+          "type": {"type": "string", "enum": ["skill", "experience", "education", "certification"]},
+          "evidence": {"type": "string"},
+          "strength": {"type": "string", "enum": ["strong", "partial"]}
+        },
+        "required": ["requirement", "type", "evidence", "strength"]
+      }
+    },
+    "missing": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "requirement": {"type": "string"},
+          "type": {"type": "string", "enum": ["skill", "experience", "education", "certification"]},
+          "importance": {"type": "string", "enum": ["required", "preferred"]},
+          "gapDetail": {"type": "string"},
+          "priority": {"type": "string", "enum": ["high", "medium", "low"]}
+        },
+        "required": ["requirement", "type", "importance", "gapDetail", "priority"]
+      }
+    }
+  },
+  "required": ["summary", "have", "missing"]
+}

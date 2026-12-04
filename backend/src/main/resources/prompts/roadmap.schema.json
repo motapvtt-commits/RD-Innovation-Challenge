@@ -1,0 +1,35 @@
+{
+  "type": "object",
+  "properties": {
+    "phases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "slot": {"type": "integer"},
+          "startWeek": {"type": "integer"},
+          "endWeek": {"type": "integer"},
+          "title": {"type": "string"},
+          "focusSkills": {"type": "array", "items": {"type": "string"}},
+          "objectives": {"type": "array", "items": {"type": "string"}},
+          "activities": {"type": "array", "items": {"type": "string"}},
+          "resources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {"type": "string"},
+                "type": {"type": "string", "enum": ["course", "documentation", "book", "project", "practice", "certification"]}
+              },
+              "required": ["name", "type"]
+            }
+          },
+          "milestone": {"type": "string"}
+        },
+        "required": ["slot", "startWeek", "endWeek", "title", "focusSkills", "objectives", "activities", "resources", "milestone"]
+      }
+    },
+    "finalOutcome": {"type": "string"}
+  },
+  "required": ["phases", "finalOutcome"]
+}

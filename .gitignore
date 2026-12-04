@@ -1,0 +1,13 @@
+# secrets
+.env
+*.env
+!.env.example
+# build
+target/
+# plan execution scratch
+.superpowers/
+# ide / os
+.idea/
+.vscode/
+*.iml
+.DS_Store

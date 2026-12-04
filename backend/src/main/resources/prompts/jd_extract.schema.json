@@ -1,0 +1,25 @@
+{
+  "type": "object",
+  "properties": {
+    "title": {"type": ["string", "null"]},
+    "seniority": {"type": "string", "enum": ["intern", "junior", "mid", "senior", "lead", "unknown"]},
+    "domain": {"type": ["string", "null"]},
+    "minYearsExperience": {"type": ["number", "null"]},
+    "skills": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {"type": "string"},
+          "category": {"type": "string", "enum": ["language", "framework", "tool", "cloud", "database", "methodology", "soft_skill", "domain", "other"]},
+          "importance": {"type": "string", "enum": ["required", "preferred"]}
+        },
+        "required": ["name", "category", "importance"]
+      }
+    },
+    "responsibilities": {"type": "array", "items": {"type": "string"}},
+    "educationRequirements": {"type": "array", "items": {"type": "string"}},
+    "certifications": {"type": "array", "items": {"type": "string"}}
+  },
+  "required": ["title", "seniority", "domain", "minYearsExperience", "skills", "responsibilities", "educationRequirements", "certifications"]
+}

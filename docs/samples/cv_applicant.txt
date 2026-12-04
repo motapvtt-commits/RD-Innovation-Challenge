@@ -1,0 +1,21 @@
+Taylor Quinn - Backend Developer (synthetic sample CV)
+
+Summary
+Backend developer with 4 years of experience building REST APIs in Java and Spring Boot backed by MySQL.
+Looking to grow into a senior backend role on a cloud-based platform.
+
+Skills
+Java, Spring Boot, MySQL, REST APIs, JPA/Hibernate, JUnit, Git, Linux
+
+Experience
+Backend Developer, Wingtip Travel (2022 - present)
+- Built booking and payment REST APIs in Java and Spring Boot serving a mobile app with 50,000 users.
+- Designed MySQL schemas and wrote Flyway migrations for new features.
+- Added JUnit and MockMvc tests, raising coverage from 40% to 75%.
+
+Software Engineer, Litware Solutions (2020 - 2022)
+- Developed Spring Boot services for a customer portal and maintained the MySQL database.
+- Deployed releases to on-premise Linux servers by hand.
+
+Education
+BSc in Computer Science, Eastfield University (2020)

@@ -1,0 +1,51 @@
+{
+  "type": "object",
+  "properties": {
+    "name": {"type": ["string", "null"]},
+    "headline": {"type": ["string", "null"]},
+    "totalYearsExperience": {"type": ["number", "null"]},
+    "skills": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {"type": "string"},
+          "category": {"type": "string", "enum": ["language", "framework", "tool", "cloud", "database", "methodology", "soft_skill", "domain", "other"]},
+          "years": {"type": ["number", "null"]},
+          "evidence": {"type": "string"}
+        },
+        "required": ["name", "category", "years", "evidence"]
+      }
+    },
+    "experience": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "title": {"type": "string"},
+          "company": {"type": ["string", "null"]},
+          "start": {"type": ["string", "null"]},
+          "end": {"type": ["string", "null"]},
+          "highlights": {"type": "array", "items": {"type": "string"}}
+        },
+        "required": ["title", "company", "start", "end", "highlights"]
+      }
+    },
+    "education": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "degree": {"type": "string"},
+          "field": {"type": ["string", "null"]},
+          "institution": {"type": ["string", "null"]},
+          "year": {"type": ["string", "null"]}
+        },
+        "required": ["degree", "field", "institution", "year"]
+      }
+    },
+    "certifications": {"type": "array", "items": {"type": "string"}},
+    "summary": {"type": "string"}
+  },
+  "required": ["name", "headline", "totalYearsExperience", "skills", "experience", "education", "certifications", "summary"]
+}
