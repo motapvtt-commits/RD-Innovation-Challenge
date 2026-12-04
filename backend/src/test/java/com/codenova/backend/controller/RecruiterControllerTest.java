@@ -3,10 +3,15 @@ package com.codenova.backend.controller;
 import com.codenova.backend.dto.Meta;
 import com.codenova.backend.dto.recruiter.EvaluationRequest;
 import com.codenova.backend.dto.recruiter.EvaluationResponse;
+import com.codenova.backend.dto.recruiter.GraphLink;
+import com.codenova.backend.dto.recruiter.GraphNode;
+import com.codenova.backend.dto.recruiter.GraphResponse;
+import com.codenova.backend.dto.recruiter.GraphStats;
 import com.codenova.backend.dto.recruiter.MatrixRow;
 import com.codenova.backend.dto.recruiter.RankedCandidate;
 import com.codenova.backend.dto.recruiter.Recommendation;
 import com.codenova.backend.service.EvaluationService;
+import com.codenova.backend.service.GraphService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -32,6 +37,9 @@ class RecruiterControllerTest {
 
     @MockitoBean
     EvaluationService evaluations;
+
+    @MockitoBean
+    GraphService graphs;
 
     private static EvaluationResponse response() {
         Map<String, Boolean> has = new LinkedHashMap<>();
@@ -104,5 +112,36 @@ class RecruiterControllerTest {
         mvc.perform(get("/api/recruiter/evaluations/eva_1"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.evaluationId").value("eva_1"));
+    }
+
+    private static GraphResponse graph() {
+        return new GraphResponse(
+                List.of(new GraphNode("job", "job", "Senior Backend Engineer", null, null, null, null),
+                        new GraphNode("skill:aws", "skill", "AWS", "required", "gap", List.of(), "Cloud & DevOps")),
+                List.of(new GraphLink("job", "skill:aws", "requires")),
+                new GraphStats(1, 1, 1, 1, 0), Meta.llm(1, 2000));
+    }
+
+    @Test
+    void buildGraphReturns201() throws Exception {
+        when(graphs.build("eva_1")).thenReturn(graph());
+
+        mvc.perform(post("/api/recruiter/evaluations/eva_1/graph"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.nodes[1].id").value("skill:aws"))
+                .andExpect(jsonPath("$.nodes[1].status").value("gap"))
+                .andExpect(jsonPath("$.links[0].type").value("requires"))
+                .andExpect(jsonPath("$.stats.skills").value(1))
+                .andExpect(jsonPath("$.meta.source").value("llm"));
+    }
+
+    @Test
+    void getGraphReturns200() throws Exception {
+        when(graphs.get("eva_1")).thenReturn(graph());
+
+        mvc.perform(get("/api/recruiter/evaluations/eva_1/graph"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.nodes[0].id").value("job"))
+                .andExpect(jsonPath("$.stats.gaps").value(1));
     }
 }
