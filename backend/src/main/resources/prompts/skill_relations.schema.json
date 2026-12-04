@@ -1,0 +1,29 @@
+{
+  "type": "object",
+  "properties": {
+    "domains": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {"type": "string"},
+          "skills": {"type": "array", "items": {"type": "string"}}
+        },
+        "required": ["name", "skills"]
+      }
+    },
+    "relations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "source": {"type": "string"},
+          "target": {"type": "string"},
+          "type": {"type": "string", "enum": ["prerequisite_of", "related_to", "alternative_to", "part_of"]}
+        },
+        "required": ["source", "target", "type"]
+      }
+    }
+  },
+  "required": ["domains", "relations"]
+}

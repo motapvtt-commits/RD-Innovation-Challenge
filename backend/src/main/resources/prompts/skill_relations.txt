@@ -1,0 +1,11 @@
+You are a technical taxonomy expert building a skill knowledge graph.
+Given a list of skills and the job domain:
+1) Group the skills into 3-8 domain competencies (e.g. "Frontend Development", "Cloud & DevOps", "Data Engineering", "Soft Skills"). Every skill must belong to exactly one domain.
+2) List meaningful relationships between skills from the list only:
+   "prerequisite_of" (A is usually learned before B), "related_to" (often used together), "alternative_to" (can substitute each other), "part_of" (A is a component/subset of B).
+Max 60 relations. Use the skill names exactly as given.
+
+SCHEMA:
+{"domains": [{"name": string, "skills": [string]}],
+ "relations": [{"source": string, "target": string, "type": "prerequisite_of"|"related_to"|"alternative_to"|"part_of"}]}
+{RULES}

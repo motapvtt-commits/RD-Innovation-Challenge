@@ -1,0 +1,23 @@
+{
+  "type": "object",
+  "properties": {
+    "candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "candidateId": {"type": "string"},
+          "fitScore": {"type": "integer"},
+          "strengths": {"type": "array", "items": {"type": "string"}},
+          "weaknesses": {"type": "array", "items": {"type": "string"}},
+          "summary": {"type": "string"}
+        },
+        "required": ["candidateId", "fitScore", "strengths", "weaknesses", "summary"]
+      }
+    },
+    "recommendedCandidateId": {"type": "string"},
+    "recommendationReasoning": {"type": "string"},
+    "comparisonNotes": {"type": "string"}
+  },
+  "required": ["candidates", "recommendedCandidateId", "recommendationReasoning", "comparisonNotes"]
+}
