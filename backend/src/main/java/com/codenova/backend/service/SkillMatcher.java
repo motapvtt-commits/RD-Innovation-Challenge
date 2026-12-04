@@ -18,10 +18,27 @@ import java.util.stream.Collectors;
 /**
  * Decides whether a CV shows a skill: first by its extracted skills (alias-aware), then by a
  * whole-token search of the CV text. Two-letter plain words such as "Go" or "R" are never
- * searched in text (too many false hits), but symbol names such as "C#" are.
+ * searched in text (too many false hits), but symbol names such as "C#" are. Names that are also
+ * everyday words, such as "REST" or "Excel", match in text only in their own capitalization.
  */
 @Component
 public class SkillMatcher {
+
+    /**
+     * Technology names that are also everyday English words ("let the dough rest", "I excel at"). In free text they
+     * count only in this exact casing; a CV's extracted skills still match in any case.
+     */
+    private static final Map<String, String> PROPER_CASE = Map.ofEntries(
+            Map.entry("rest", "REST"), Map.entry("excel", "Excel"), Map.entry("node", "Node"),
+            Map.entry("react", "React"), Map.entry("spring", "Spring"), Map.entry("oracle", "Oracle"),
+            Map.entry("express", "Express"), Map.entry("swift", "Swift"), Map.entry("rust", "Rust"),
+            Map.entry("flask", "Flask"), Map.entry("ruby", "Ruby"), Map.entry("rails", "Rails"),
+            Map.entry("dart", "Dart"), Map.entry("spark", "Spark"), Map.entry("helm", "Helm"),
+            Map.entry("jest", "Jest"), Map.entry("maven", "Maven"), Map.entry("airflow", "Airflow"),
+            Map.entry("snowflake", "Snowflake"), Map.entry("elixir", "Elixir"), Map.entry("postman", "Postman"),
+            Map.entry("selenium", "Selenium"), Map.entry("bash", "Bash"), Map.entry("bootstrap", "Bootstrap"),
+            Map.entry("storybook", "Storybook"), Map.entry("flutter", "Flutter"), Map.entry("pandas", "Pandas"),
+            Map.entry("ionic", "Ionic"));
 
     private final SkillDictionary dictionary;
     private final Map<String, Pattern> patterns = new ConcurrentHashMap<>();
@@ -94,7 +111,9 @@ public class SkillMatcher {
     }
 
     private static Pattern compile(String term) {
-        String body = Pattern.quote(term).replace(" ", "\\E\\s+\\Q");
-        return Pattern.compile("(?<![A-Za-z0-9])" + body + "(?![A-Za-z0-9+#])", Pattern.CASE_INSENSITIVE);
+        String exact = PROPER_CASE.get(term);
+        String body = Pattern.quote(exact != null ? exact : term).replace(" ", "\\E\\s+\\Q");
+        int flags = exact != null ? 0 : Pattern.CASE_INSENSITIVE;
+        return Pattern.compile("(?<![A-Za-z0-9])" + body + "(?![A-Za-z0-9+#])", flags);
     }
 }

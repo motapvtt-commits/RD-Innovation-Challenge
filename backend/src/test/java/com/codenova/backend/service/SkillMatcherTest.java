@@ -35,6 +35,38 @@ class SkillMatcherTest {
     }
 
     @Test
+    void everydayWordsInTextAreNotSkills() {
+        String chef = "Let the dough rest overnight. I excel at plating. Each node of the supply chain was checked. "
+                + "Staff react quickly at the helm of a busy kitchen; good airflow keeps the maven of pastry calm.";
+
+        assertThat(matcher.has(emptyCv, chef, "REST APIs")).isFalse();
+        assertThat(matcher.has(emptyCv, chef, "Excel")).isFalse();
+        assertThat(matcher.has(emptyCv, chef, "Node.js")).isFalse();
+        assertThat(matcher.has(emptyCv, chef, "React")).isFalse();
+        assertThat(matcher.has(emptyCv, chef, "Helm")).isFalse();
+        assertThat(matcher.has(emptyCv, chef, "Airflow")).isFalse();
+        assertThat(matcher.has(emptyCv, chef, "Maven")).isFalse();
+    }
+
+    @Test
+    void everydayWordsMonitoringIsNotObservability() {
+        assertThat(matcher.has(emptyCv, "Monitoring fridge temperatures daily.", "Observability")).isFalse();
+    }
+
+    @Test
+    void technologyNamesInTheirOwnCaseStillMatch() {
+        String dev = "Built REST services in Node with React and reported in Excel; deployed with Helm and Maven.";
+
+        assertThat(matcher.has(emptyCv, dev, "REST APIs")).isTrue();
+        assertThat(matcher.has(emptyCv, dev, "Node.js")).isTrue();
+        assertThat(matcher.has(emptyCv, dev, "React")).isTrue();
+        assertThat(matcher.has(emptyCv, dev, "Excel")).isTrue();
+        assertThat(matcher.has(emptyCv, dev, "Helm")).isTrue();
+        assertThat(matcher.has(emptyCv, dev, "Maven")).isTrue();
+        assertThat(matcher.has(emptyCv, "Designed RESTful APIs and a rest api gateway", "REST APIs")).isTrue();
+    }
+
+    @Test
     void shortSkillsNeedProfile() {
         assertThat(matcher.has(emptyCv, "Let's go to the shop", "Go")).isFalse();
         assertThat(matcher.has(cvWith("Golang"), "", "Go")).isTrue();

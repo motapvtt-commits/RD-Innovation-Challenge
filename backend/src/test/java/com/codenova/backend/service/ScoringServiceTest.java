@@ -104,6 +104,18 @@ class ScoringServiceTest {
     }
 
     @Test
+    void doughRestDoesNotPutAChefInTheField() {
+        JdProfile jd = new JdProfile("Role", "senior", null, 5.0,
+                List.of(new JdSkill("Java", "language", "required"), new JdSkill("REST APIs", "methodology", "required")),
+                List.of(), List.of(), List.of());
+        CandidateFacts chef = scoring.facts("doc_c", "Chef", cvWith(7, "Chocolate tempering"),
+                "Let the dough rest overnight before shaping.", jd);
+
+        assertThat(chef.matchedRequired()).isEmpty();
+        assertThat(chef.exp()).isZero();
+    }
+
+    @Test
     void adjacentFieldKeepsExperience() {
         // Python is not asked for, but it is in the same Backend Development domain as Java
         CandidateFacts junior = scoring.facts("doc_j", "Junior", cvWith(1, "Python"), "Junior developer.", BACKEND_JD);

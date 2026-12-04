@@ -76,7 +76,7 @@ public class SkillDictionary {
                 "GitHub Actions", "GitLab CI|gitlab|gitlab ci/cd", "Helm", "Prometheus", "Grafana", "Nginx",
                 "CloudFormation|aws cloudformation", "OpenShift", "Argo CD|argocd", "Linux", "Bash|shell scripting");
         add(all, CLOUD, "methodology", "CI/CD|ci cd|continuous integration|continuous delivery|continuous deployment",
-                "Infrastructure as Code|iac", "DevOps", "Site Reliability Engineering|sre", "Observability|monitoring",
+                "Infrastructure as Code|iac", "DevOps", "Site Reliability Engineering|sre", "Observability",
                 "Serverless");
 
         add(all, MOBILE, "language", "Swift", "Objective-C|objective c|objc", "Kotlin", "Dart");
