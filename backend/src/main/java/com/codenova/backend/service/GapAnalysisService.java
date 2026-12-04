@@ -138,7 +138,7 @@ public class GapAnalysisService {
 
         out.have().stream().filter(item -> !SKILL.equals(item.type())).forEach(have::add);
         out.missing().stream().filter(item -> !SKILL.equals(item.type())).forEach(missing::add);
-        addExperienceItem(cv, jd, have, missing);
+        addExperienceItem(cv, jd, scoring.inField(cv, cvText, jd), have, missing);
 
         if (added > 0) {
             warnings.add(added + " requirement(s) added by coverage check");
@@ -159,7 +159,9 @@ public class GapAnalysisService {
                 .findFirst();
     }
 
-    private static void addExperienceItem(CvProfile cv, JdProfile jd, List<HaveItem> have, List<MissingItem> missing) {
+    /** Years outside the job's field (see {@link ScoringService#inField}) do not meet the requirement. */
+    private static void addExperienceItem(CvProfile cv, JdProfile jd, boolean inField, List<HaveItem> have,
+                                          List<MissingItem> missing) {
         Double min = jd.minYearsExperience();
         boolean present = have.stream().anyMatch(i -> EXPERIENCE.equals(i.type()))
                 || missing.stream().anyMatch(i -> EXPERIENCE.equals(i.type()));
@@ -168,7 +170,11 @@ public class GapAnalysisService {
         }
         String requirement = years(min) + " years of experience";
         Double candidate = cv.totalYearsExperience();
-        if (candidate != null && candidate >= min) {
+        if (candidate != null && !inField) {
+            missing.add(new MissingItem(requirement, EXPERIENCE, "required", "high",
+                    "Requires " + years(min) + " years in this field; the CV's " + years(candidate)
+                            + " years are in other work"));
+        } else if (candidate != null && candidate >= min) {
             have.add(new HaveItem(requirement, EXPERIENCE, "The CV shows " + years(candidate) + " years", "strong"));
         } else {
             String shows = candidate == null ? "no clear years" : years(candidate) + " years";

@@ -302,7 +302,9 @@ The synthetic samples in [docs/samples](docs/samples) are made up and contain no
 - Scanned PDFs have no text layer and are rejected with `EMPTY_TEXT`; there is no OCR.
 - Model calls run inside the HTTP request. A slow model can make a request take minutes; there is no job queue.
 - Skill matching uses a built-in dictionary of about 200 skills with aliases plus whole-word text search. Skills
-  outside the dictionary match only by exact name, and a short alias can match an ordinary word.
+  outside the dictionary match only by exact name. Names that are also everyday words (REST, Excel, Node, Spring…)
+  match in text only when capitalized as the technology, but a capitalized proper noun ("Spring 2023",
+  "Oracle Hotel") can still match.
 - Education counts as met when the CV lists any degree; the degree subject is not compared.
 - The graph shows at most 60 skills and 80 relations.
 - The LLM cache never expires. Use `force: true` (analysis) or `?force=true` (extract) to call the model again.

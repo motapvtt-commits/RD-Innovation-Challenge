@@ -215,6 +215,22 @@ class GapAnalysisServiceTest {
     }
 
     @Test
+    void experienceOutsideTheJobsFieldIsListedAsMissing() {
+        jd = new JdProfile("Frontend Engineer", "mid", null, 2.0,
+                List.of(new JdSkill("React", "framework", "required"), new JdSkill("TypeScript", "language", "required")),
+                List.of(), List.of(), List.of());
+        when(llm.callJson(any(), anyString(), any(), anyBoolean()))
+                .thenThrow(new LlmException(LlmException.Kind.UNAVAILABLE, "down", 3));
+
+        AnalysisResponse r = service.analyze(request);
+
+        assertThat(r.have()).noneMatch(h -> h.type().equals("experience"));
+        MissingItem experience = r.missing().stream().filter(m -> m.type().equals("experience")).findFirst().orElseThrow();
+        assertThat(experience.requirement()).isEqualTo("2 years of experience");
+        assertThat(experience.gapDetail()).isEqualTo("Requires 2 years in this field; the CV's 4 years are in other work");
+    }
+
+    @Test
     void jdWithNoSkillsStillAnalyzes() {
         jd = new JdProfile("Generalist", "unknown", null, null, List.of(), List.of(), List.of(), List.of());
         model(List.of(), List.of());
