@@ -27,11 +27,14 @@ public class ScoringService {
     }
 
     /**
-     * Whether the CV is in the job's field, so its years of experience count: it shows one of the JD's skills, or one
-     * of its skills shares a technical domain with them. A JD without skills puts every CV in the field.
+     * Whether the CV is in the job's field, so its years of experience count: it shows one of the JD's technical
+     * skills, or one of its skills shares a technical domain with them. Soft skills such as communication say nothing
+     * about the field and are ignored. A JD without technical skills puts every CV in the field.
      */
     public boolean inField(CvProfile cv, String cvText, JdProfile jd) {
-        List<String> names = jd.skills().stream().map(JdSkill::name).toList();
+        List<String> names = jd.skills().stream()
+                .filter(s -> !"soft_skill".equals(s.category()) && !matcher.isSoftSkill(s.name()))
+                .map(JdSkill::name).toList();
         return names.isEmpty() || names.stream().anyMatch(n -> matcher.has(cv, cvText, n)) || matcher.sharesDomain(cv, names);
     }
 

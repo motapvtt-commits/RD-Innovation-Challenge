@@ -116,6 +116,16 @@ class ScoringServiceTest {
     }
 
     @Test
+    void softSkillRequirementDoesNotPutCvInTheField() {
+        // BACKEND_JD lists Communication as preferred; the chef shows it, which still counts toward coverage
+        CandidateFacts chef = scoring.facts("doc_c", "Chef", cvWith(7, "Menu costing"),
+                "Clear communication with front-of-house staff.", BACKEND_JD);
+
+        assertThat(chef.prefCov()).isEqualTo(1.0);
+        assertThat(chef.exp()).isZero();
+    }
+
+    @Test
     void adjacentFieldKeepsExperience() {
         // Python is not asked for, but it is in the same Backend Development domain as Java
         CandidateFacts junior = scoring.facts("doc_j", "Junior", cvWith(1, "Python"), "Junior developer.", BACKEND_JD);

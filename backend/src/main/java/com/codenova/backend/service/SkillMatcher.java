@@ -68,6 +68,11 @@ public class SkillMatcher {
         return cv.skills().stream().map(s -> dictionary.domainOf(s.name())).anyMatch(fields::contains);
     }
 
+    /** True for skills in the dictionary's Soft Skills domain, such as Communication, Teamwork or Agile. */
+    public boolean isSoftSkill(String skill) {
+        return SkillDictionary.SOFT_DOMAIN.equals(dictionary.domainOf(skill));
+    }
+
     /** The CV's extracted skill with the same normalized name, if any. */
     public Optional<CvSkill> findSkill(CvProfile cv, String skill) {
         if (cv == null || skill == null || skill.isBlank()) {
