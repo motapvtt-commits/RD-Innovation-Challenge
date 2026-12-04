@@ -1,0 +1,27 @@
+server:
+  port: 8080
+  tomcat:
+    max-swallow-size: -1      # let oversized uploads get a 413 JSON body instead of a connection reset
+spring:
+  config:
+    import: optional:file:.env[.properties]
+  datasource:
+    url: jdbc:mysql://localhost:3306/recruitment
+    username: ${DB_USER:recruit_app}
+    password: ${DB_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: update        # hackathon only; no migrations
+    open-in-view: false
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+llm:
+  chat-url: ${LLM_CHAT_URL:}
+  model: gemma4:26b
+  api-key: ${LLM_API_KEY:}
+  timeout-seconds: 120
+  max-retries: 3
+  max-concurrency: 2
+  num-ctx: 16384

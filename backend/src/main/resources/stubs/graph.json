@@ -1,0 +1,5 @@
+{ "nodes": [ { "id": "skill:aws", "type": "skill", "label": "AWS", "importance": "required",
+      "status": "gap", "heldBy": [], "domain": "Cloud & DevOps" } ],
+  "links": [ { "source": "job", "target": "skill:aws", "type": "requires" } ],
+  "stats": { "skills": 7, "required": 5, "gaps": 1, "domains": 3, "relations": 2 },
+  "meta": { "source": "llm", "attempts": 1, "durationMs": 15000, "warnings": [] } }
