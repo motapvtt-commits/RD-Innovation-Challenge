@@ -4,7 +4,6 @@ import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -26,24 +25,9 @@ public class StubController {
         return stub("health-llm.json", HttpStatus.OK);
     }
 
-    @PostMapping("/api/documents")
-    ResponseEntity<String> upload() {
-        return stub("document.json", HttpStatus.CREATED);
-    }
-
-    @GetMapping("/api/documents/{id}")
-    ResponseEntity<String> document(@PathVariable String id) {
-        return stub("document-detail.json", HttpStatus.OK);
-    }
-
     @PostMapping("/api/documents/{id}/extract")
     ResponseEntity<String> extract(@PathVariable String id) {
         return stub("extract.json", HttpStatus.OK);
-    }
-
-    @DeleteMapping("/api/documents/{id}")
-    ResponseEntity<Void> delete(@PathVariable String id) {
-        return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/api/applicant/analyses")
