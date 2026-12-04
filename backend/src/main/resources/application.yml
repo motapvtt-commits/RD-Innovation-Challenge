@@ -17,6 +17,9 @@ spring:
     multipart:
       max-file-size: 5MB
       max-request-size: 6MB
+  jackson:
+    deserialization:
+      fail-on-null-for-primitives: false   # optional flags like "force" may be omitted; missing numbers reach @Min checks
 llm:
   chat-url: ${LLM_CHAT_URL:}
   model: gemma4:26b

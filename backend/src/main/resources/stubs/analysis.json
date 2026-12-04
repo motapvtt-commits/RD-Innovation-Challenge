@@ -1,5 +1,0 @@
-{ "analysisId": "ana_21c9", "jdTitle": "Senior Backend Engineer", "matchScore": 64, "summary": "...",
-  "have": [ { "requirement": "Python", "type": "skill", "evidence": "4 years of Django APIs", "strength": "strong" } ],
-  "missing": [ { "requirement": "AWS", "type": "skill", "importance": "required", "priority": "high", "gapDetail": "..." } ],
-  "experienceGap": { "requiredYears": 5, "candidateYears": 4 },
-  "meta": { "source": "llm", "attempts": 1, "durationMs": 21000, "warnings": [] } }

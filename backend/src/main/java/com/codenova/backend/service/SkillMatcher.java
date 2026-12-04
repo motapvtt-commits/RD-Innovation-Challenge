@@ -7,6 +7,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.LinkedHashSet;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
@@ -31,15 +32,16 @@ public class SkillMatcher {
         if (skill == null || skill.isBlank()) {
             return false;
         }
-        String key = dictionary.normalize(skill);
-        if (cv != null) {
-            for (CvSkill owned : cv.skills()) {
-                if (key.equals(dictionary.normalize(owned.name()))) {
-                    return true;
-                }
-            }
+        return findSkill(cv, skill).isPresent() || firstMention(cvText, skill) >= 0;
+    }
+
+    /** The CV's extracted skill with the same normalized name, if any. */
+    public Optional<CvSkill> findSkill(CvProfile cv, String skill) {
+        if (cv == null || skill == null || skill.isBlank()) {
+            return Optional.empty();
         }
-        return firstMention(cvText, skill) >= 0;
+        String key = dictionary.normalize(skill);
+        return cv.skills().stream().filter(owned -> key.equals(dictionary.normalize(owned.name()))).findFirst();
     }
 
     /** Start index of the earliest whole-token mention of the skill or any of its spellings, or -1. */
