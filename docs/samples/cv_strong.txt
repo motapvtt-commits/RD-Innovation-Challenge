@@ -1,0 +1,24 @@
+Jordan Avery - Senior Backend Engineer (synthetic sample CV)
+
+Summary
+Backend engineer with 6 years of experience building payment and order services in Java and Spring Boot,
+running on AWS with Docker and Kubernetes.
+
+Skills
+Java, Spring Boot, MySQL, AWS (EC2, RDS, S3), Docker, Kubernetes, REST APIs, JUnit, Git, CI/CD
+
+Experience
+Senior Backend Engineer, Northwind Payments (2022 - present)
+- Designed REST APIs in Java and Spring Boot for card payments handling 2 million requests a day.
+- Moved 12 services to Docker containers on Kubernetes (Amazon EKS) and cut deployment time by 70%.
+- Tuned MySQL schemas and indexes, reducing p95 query latency from 400 ms to 60 ms.
+
+Backend Engineer, Contoso Retail (2019 - 2022)
+- Built order and inventory services with Spring Boot and MySQL deployed on AWS.
+- Wrote integration tests with JUnit and Testcontainers; mentored two interns.
+
+Education
+BSc in Computer Science, Riverside University (2018)
+
+Certifications
+AWS Certified Developer - Associate

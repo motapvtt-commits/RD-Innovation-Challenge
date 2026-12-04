@@ -1,0 +1,20 @@
+Riley Brooks - Junior Data Assistant (synthetic sample CV)
+
+Summary
+Junior analyst with 1 year of experience automating spreadsheets and small reports with Python scripts.
+Comfortable with basic SQL queries and eager to grow into software development.
+
+Skills
+Python, basic SQL, Microsoft Excel, data cleaning
+
+Experience
+Data Assistant, Adventure Works Marketing (2025 - present, 1 year)
+- Wrote Python scripts that merge weekly campaign spreadsheets and save summary tables.
+- Ran simple SQL SELECT queries to pull customer counts for the marketing team.
+- Prepared monthly charts for team meetings.
+
+Education
+Diploma in Business Information Systems, Harbor City College (2024)
+
+Courses
+Introduction to Python Programming (online course, 2024)

@@ -1,0 +1,20 @@
+Casey Morgan - Java Developer (synthetic sample CV)
+
+Summary
+Java developer with 4 years of experience building internal business applications with Spring Boot and MySQL.
+
+Skills
+Java, Spring Boot, MySQL, Hibernate, Maven, Git, JUnit
+
+Experience
+Java Developer, Fabrikam Logistics (2021 - present)
+- Built shipment tracking modules in Java and Spring Boot used by 300 warehouse staff.
+- Designed MySQL tables and stored procedures for daily shipment reports.
+- Fixed performance issues in Hibernate mappings, halving report generation time.
+
+Junior Java Developer, Tailspin Software (2020 - 2021)
+- Maintained an invoicing application written in Java with a MySQL database.
+- Wrote unit tests with JUnit and took part in code reviews.
+
+Education
+BSc in Information Technology, Lakeside Institute of Technology (2020)

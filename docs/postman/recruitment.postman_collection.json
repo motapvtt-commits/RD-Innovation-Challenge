@@ -1,0 +1,832 @@
+{
+  "info": {
+    "name": "RD Innovation Challenge - Recruitment API",
+    "description": "Smoke collection for the backend in docs/BACKEND.md. Run the requests in order: each one saves the ids the next ones need in collection variables. File uploads read docs/samples, so run with --working-dir docs.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "jdId",
+      "value": ""
+    },
+    {
+      "key": "cvApplicantId",
+      "value": ""
+    },
+    {
+      "key": "cvStrongId",
+      "value": ""
+    },
+    {
+      "key": "cvMediumId",
+      "value": ""
+    },
+    {
+      "key": "cvWeakId",
+      "value": ""
+    },
+    {
+      "key": "cvOffdomainId",
+      "value": ""
+    },
+    {
+      "key": "analysisId",
+      "value": ""
+    },
+    {
+      "key": "evaluationId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Health",
+      "item": [
+        {
+          "name": "App and database",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('database ok', () => pm.expect(pm.response.json().database).to.equal('ok'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/health"
+          }
+        },
+        {
+          "name": "LLM status",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('known LLM status', () => pm.expect(pm.response.json().status).to.be.oneOf(['ok', 'unavailable', 'misconfigured']));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/health/llm"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Upload documents",
+      "item": [
+        {
+          "name": "Upload jd_backend.txt",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test('kind JD', () => pm.expect(body.kind).to.equal('JD'));",
+                  "pm.test('document id', () => pm.expect(body.id).to.match(/^doc_[0-9a-f]{10}$/));",
+                  "pm.collectionVariables.set('jdId', body.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "kind",
+                  "value": "JD",
+                  "type": "text"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "samples/jd_backend.txt"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/api/documents"
+          }
+        },
+        {
+          "name": "Upload cv_applicant.txt",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test('kind CV', () => pm.expect(body.kind).to.equal('CV'));",
+                  "pm.test('document id', () => pm.expect(body.id).to.match(/^doc_[0-9a-f]{10}$/));",
+                  "pm.collectionVariables.set('cvApplicantId', body.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "kind",
+                  "value": "CV",
+                  "type": "text"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "samples/cv_applicant.txt"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/api/documents"
+          }
+        },
+        {
+          "name": "Upload cv_strong.txt",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test('kind CV', () => pm.expect(body.kind).to.equal('CV'));",
+                  "pm.test('document id', () => pm.expect(body.id).to.match(/^doc_[0-9a-f]{10}$/));",
+                  "pm.collectionVariables.set('cvStrongId', body.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "kind",
+                  "value": "CV",
+                  "type": "text"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "samples/cv_strong.txt"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/api/documents"
+          }
+        },
+        {
+          "name": "Upload cv_medium.txt",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test('kind CV', () => pm.expect(body.kind).to.equal('CV'));",
+                  "pm.test('document id', () => pm.expect(body.id).to.match(/^doc_[0-9a-f]{10}$/));",
+                  "pm.collectionVariables.set('cvMediumId', body.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "kind",
+                  "value": "CV",
+                  "type": "text"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "samples/cv_medium.txt"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/api/documents"
+          }
+        },
+        {
+          "name": "Upload cv_weak.txt",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test('kind CV', () => pm.expect(body.kind).to.equal('CV'));",
+                  "pm.test('document id', () => pm.expect(body.id).to.match(/^doc_[0-9a-f]{10}$/));",
+                  "pm.collectionVariables.set('cvWeakId', body.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "kind",
+                  "value": "CV",
+                  "type": "text"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "samples/cv_weak.txt"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/api/documents"
+          }
+        },
+        {
+          "name": "Upload cv_offdomain.txt",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test('kind CV', () => pm.expect(body.kind).to.equal('CV'));",
+                  "pm.test('document id', () => pm.expect(body.id).to.match(/^doc_[0-9a-f]{10}$/));",
+                  "pm.collectionVariables.set('cvOffdomainId', body.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "kind",
+                  "value": "CV",
+                  "type": "text"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "samples/cv_offdomain.txt"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/api/documents"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Extract profiles",
+      "item": [
+        {
+          "name": "Extract jd_backend.txt",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('same document', () => pm.expect(body.documentId).to.equal(pm.collectionVariables.get('jdId')));",
+                  "pm.test('meta source', () => pm.expect(body.meta.source).to.be.oneOf(['llm', 'cache', 'fallback']));",
+                  "pm.test('skills listed', () => pm.expect(body.profile.skills).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/documents/{{jdId}}/extract"
+          }
+        },
+        {
+          "name": "Extract cv_applicant.txt",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('same document', () => pm.expect(body.documentId).to.equal(pm.collectionVariables.get('cvApplicantId')));",
+                  "pm.test('meta source', () => pm.expect(body.meta.source).to.be.oneOf(['llm', 'cache', 'fallback']));",
+                  "pm.test('skills listed', () => pm.expect(body.profile.skills).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/documents/{{cvApplicantId}}/extract"
+          }
+        },
+        {
+          "name": "Extract cv_strong.txt",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('same document', () => pm.expect(body.documentId).to.equal(pm.collectionVariables.get('cvStrongId')));",
+                  "pm.test('meta source', () => pm.expect(body.meta.source).to.be.oneOf(['llm', 'cache', 'fallback']));",
+                  "pm.test('skills listed', () => pm.expect(body.profile.skills).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/documents/{{cvStrongId}}/extract"
+          }
+        },
+        {
+          "name": "Extract cv_medium.txt",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('same document', () => pm.expect(body.documentId).to.equal(pm.collectionVariables.get('cvMediumId')));",
+                  "pm.test('meta source', () => pm.expect(body.meta.source).to.be.oneOf(['llm', 'cache', 'fallback']));",
+                  "pm.test('skills listed', () => pm.expect(body.profile.skills).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/documents/{{cvMediumId}}/extract"
+          }
+        },
+        {
+          "name": "Extract cv_weak.txt",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('same document', () => pm.expect(body.documentId).to.equal(pm.collectionVariables.get('cvWeakId')));",
+                  "pm.test('meta source', () => pm.expect(body.meta.source).to.be.oneOf(['llm', 'cache', 'fallback']));",
+                  "pm.test('skills listed', () => pm.expect(body.profile.skills).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/documents/{{cvWeakId}}/extract"
+          }
+        },
+        {
+          "name": "Extract cv_offdomain.txt",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('same document', () => pm.expect(body.documentId).to.equal(pm.collectionVariables.get('cvOffdomainId')));",
+                  "pm.test('meta source', () => pm.expect(body.meta.source).to.be.oneOf(['llm', 'cache', 'fallback']));",
+                  "pm.test('skills listed', () => pm.expect(body.profile.skills).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/documents/{{cvOffdomainId}}/extract"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Applicant",
+      "item": [
+        {
+          "name": "Gap analysis",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test('have and missing are arrays', () => { pm.expect(body.have).to.be.an('array'); pm.expect(body.missing).to.be.an('array'); });",
+                  "pm.test('matchScore 0-100', () => pm.expect(body.matchScore).to.be.within(0, 100));",
+                  "pm.test('meta source', () => pm.expect(body.meta.source).to.be.oneOf(['llm', 'cache', 'fallback']));",
+                  "pm.collectionVariables.set('analysisId', body.analysisId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cvDocumentId\": \"{{cvApplicantId}}\",\n  \"jdDocumentId\": \"{{jdId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/applicant/analyses"
+          }
+        },
+        {
+          "name": "Fetch analysis",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('same analysis', () => pm.expect(pm.response.json().analysisId).to.equal(pm.collectionVariables.get('analysisId')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/applicant/analyses/{{analysisId}}"
+          }
+        },
+        {
+          "name": "Roadmap - 3 months",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test('12 weeks', () => pm.expect(body.timeframeWeeks).to.equal(12));",
+                  "pm.test('6 phases', () => pm.expect(body.phases).to.have.lengthOf(6));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"timeframeValue\": 3,\n  \"timeframeUnit\": \"months\",\n  \"hoursPerWeek\": 10\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/applicant/analyses/{{analysisId}}/roadmaps"
+          }
+        },
+        {
+          "name": "Roadmap - 4 weeks",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('4 phases', () => pm.expect(pm.response.json().phases).to.have.lengthOf(4));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"timeframeValue\": 4,\n  \"timeframeUnit\": \"weeks\",\n  \"hoursPerWeek\": 8\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/applicant/analyses/{{analysisId}}/roadmaps"
+          }
+        },
+        {
+          "name": "List roadmaps",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('at least 2 roadmaps', () => pm.expect(pm.response.json().length).to.be.at.least(2));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/applicant/analyses/{{analysisId}}/roadmaps"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Recruiter",
+      "item": [
+        {
+          "name": "Evaluate candidates",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test('strong CV ranks first', () => pm.expect(body.ranking[0].candidateId).to.equal(pm.collectionVariables.get('cvStrongId')));",
+                  "pm.test('off-domain CV ranks last', () => pm.expect(body.ranking[3].candidateId).to.equal(pm.collectionVariables.get('cvOffdomainId')));",
+                  "pm.test('recommendation is rank 1', () => pm.expect(body.recommendation.candidateId).to.equal(body.ranking[0].candidateId));",
+                  "pm.collectionVariables.set('evaluationId', body.evaluationId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jdDocumentId\": \"{{jdId}}\",\n  \"cvDocumentIds\": [\n    \"{{cvStrongId}}\",\n    \"{{cvMediumId}}\",\n    \"{{cvWeakId}}\",\n    \"{{cvOffdomainId}}\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/recruiter/evaluations"
+          }
+        },
+        {
+          "name": "Fetch evaluation",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('same evaluation', () => pm.expect(pm.response.json().evaluationId).to.equal(pm.collectionVariables.get('evaluationId')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/recruiter/evaluations/{{evaluationId}}"
+          }
+        },
+        {
+          "name": "Build skill graph",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('has skills', () => pm.expect(pm.response.json().stats.skills).to.be.above(0));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/recruiter/evaluations/{{evaluationId}}/graph"
+          }
+        },
+        {
+          "name": "Fetch skill graph",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('nodes listed', () => pm.expect(pm.response.json().nodes).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/recruiter/evaluations/{{evaluationId}}/graph"
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Error cases",
+      "item": [
+        {
+          "name": "PNG upload is rejected",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 415', () => pm.response.to.have.status(415));",
+                  "pm.test('error code INVALID_FILE', () => pm.expect(pm.response.json().error.code).to.equal('INVALID_FILE'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "multipart/form-data; boundary=smoke-boundary-7f3a"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "--smoke-boundary-7f3a\r\nContent-Disposition: form-data; name=\"kind\"\r\n\r\nCV\r\n--smoke-boundary-7f3a\r\nContent-Disposition: form-data; name=\"file\"; filename=\"photo.png\"\r\nContent-Type: image/png\r\n\r\nPNG-not-a-cv\r\n--smoke-boundary-7f3a--\r\n"
+            },
+            "url": "{{baseUrl}}/api/documents"
+          }
+        },
+        {
+          "name": "Unknown document",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('error code NOT_FOUND', () => pm.expect(pm.response.json().error.code).to.equal('NOT_FOUND'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/documents/doc_0000000000"
+          }
+        },
+        {
+          "name": "Evaluation with one CV",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('error code VALIDATION_ERROR', () => pm.expect(pm.response.json().error.code).to.equal('VALIDATION_ERROR'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jdDocumentId\": \"{{jdId}}\",\n  \"cvDocumentIds\": [\n    \"{{cvStrongId}}\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/recruiter/evaluations"
+          }
+        },
+        {
+          "name": "Delete a JD that is in use",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 409', () => pm.response.to.have.status(409));",
+                  "pm.test('error code DOCUMENT_IN_USE', () => pm.expect(pm.response.json().error.code).to.equal('DOCUMENT_IN_USE'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/documents/{{jdId}}"
+          }
+        }
+      ]
+    }
+  ]
+}

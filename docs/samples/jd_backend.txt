@@ -1,0 +1,27 @@
+Senior Backend Engineer - Payments Platform (synthetic sample job description)
+
+About the role
+We are hiring a Senior Backend Engineer to design, build and run the services behind our payments platform.
+You will own backend services end to end, from API design to production support, and mentor two junior engineers.
+
+Responsibilities
+- Design and build REST APIs and backend services in Java with Spring Boot.
+- Model data and tune queries in MySQL.
+- Package services with Docker and deploy them to AWS.
+- Review code, write automated tests and improve reliability and observability.
+- Work with product managers and frontend engineers to plan releases.
+
+Required skills
+- Java
+- Spring Boot
+- MySQL
+- AWS
+- Docker
+- REST APIs
+
+Nice to have
+- Kubernetes
+
+Experience and education
+- 5+ years of professional backend development experience.
+- Bachelor's degree in Computer Science or a related field.
