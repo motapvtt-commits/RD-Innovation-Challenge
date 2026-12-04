@@ -1,5 +1,0 @@
-{ "documentId": "doc_7f3a9c21d0", "kind": "CV",
-  "profile": { "name": "Candidate A", "headline": "Software Engineer", "totalYearsExperience": 4,
-    "skills": [ { "name": "Python", "category": "language", "years": 4, "evidence": "Django REST APIs" } ],
-    "experience": [], "education": [], "certifications": [], "summary": "..." },
-  "meta": { "source": "llm", "attempts": 1, "durationMs": 8200, "warnings": [] } }

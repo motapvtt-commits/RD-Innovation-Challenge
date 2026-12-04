@@ -1,8 +1,11 @@
 package com.codenova.backend.controller;
 
 import com.codenova.backend.dto.DocumentDetailResponse;
+import com.codenova.backend.dto.ExtractResponse;
+import com.codenova.backend.dto.Meta;
 import com.codenova.backend.dto.DocumentResponse;
 import com.codenova.backend.service.DocumentService;
+import com.codenova.backend.service.ExtractionService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -11,6 +14,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
+import java.util.Map;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -20,6 +24,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -32,6 +37,9 @@ class DocumentControllerTest {
 
     @MockitoBean
     DocumentService documents;
+
+    @MockitoBean
+    ExtractionService extraction;
 
     @Test
     void uploadReturnsCreated() throws Exception {
@@ -79,5 +87,29 @@ class DocumentControllerTest {
                 .andExpect(status().isNoContent())
                 .andExpect(content().string(""));
         verify(documents).delete("doc_1");
+    }
+
+    @Test
+    void extractReturnsProfileAndMeta() throws Exception {
+        when(extraction.extract("doc_1", false)).thenReturn(
+                new ExtractResponse("doc_1", "CV", Map.of("skills", List.of()), Meta.llm(1, 900)));
+
+        mvc.perform(post("/api/documents/doc_1/extract"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.documentId").value("doc_1"))
+                .andExpect(jsonPath("$.kind").value("CV"))
+                .andExpect(jsonPath("$.profile").exists())
+                .andExpect(jsonPath("$.meta.source").value("llm"))
+                .andExpect(jsonPath("$.meta.attempts").value(1));
+    }
+
+    @Test
+    void extractForcePassesFlag() throws Exception {
+        when(extraction.extract("doc_1", true)).thenReturn(
+                new ExtractResponse("doc_1", "CV", Map.of(), Meta.llm(1, 900)));
+
+        mvc.perform(post("/api/documents/doc_1/extract").param("force", "true"))
+                .andExpect(status().isOk());
+        verify(extraction).extract("doc_1", true);
     }
 }

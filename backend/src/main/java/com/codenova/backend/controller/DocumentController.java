@@ -2,7 +2,9 @@ package com.codenova.backend.controller;
 
 import com.codenova.backend.dto.DocumentDetailResponse;
 import com.codenova.backend.dto.DocumentResponse;
+import com.codenova.backend.dto.ExtractResponse;
 import com.codenova.backend.service.DocumentService;
+import com.codenova.backend.service.ExtractionService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -21,9 +23,11 @@ import org.springframework.web.multipart.MultipartFile;
 public class DocumentController {
 
     private final DocumentService documents;
+    private final ExtractionService extraction;
 
-    public DocumentController(DocumentService documents) {
+    public DocumentController(DocumentService documents, ExtractionService extraction) {
         this.documents = documents;
+        this.extraction = extraction;
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -36,6 +40,12 @@ public class DocumentController {
     @GetMapping("/{id}")
     public DocumentDetailResponse get(@PathVariable String id) {
         return documents.get(id);
+    }
+
+    @PostMapping("/{id}/extract")
+    public ExtractResponse extract(@PathVariable String id,
+                                   @RequestParam(name = "force", defaultValue = "false") boolean force) {
+        return extraction.extract(id, force);
     }
 
     @DeleteMapping("/{id}")
