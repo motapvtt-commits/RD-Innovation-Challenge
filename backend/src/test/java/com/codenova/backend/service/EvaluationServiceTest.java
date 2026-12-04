@@ -288,6 +288,18 @@ class EvaluationServiceTest {
     }
 
     @Test
+    void offDomainRanksBelowJuniorWithoutAi() {
+        when(llm.callJson(any(), anyString(), any(), anyBoolean()))
+                .thenThrow(new LlmException(LlmException.Kind.UNAVAILABLE, "down", 3));
+        candidate("doc_j1", "junior.pdf", cv("Junior", 1, "Django"));
+        candidate("doc_ch", "chef.pdf", cv("Chef", 7, "Chocolate tempering", "Menu costing"));
+
+        EvaluationResponse r = service.evaluate(request("doc_ch", "doc_j1"));
+
+        assertThat(r.ranking()).extracting(RankedCandidate::candidateId).containsExactly("doc_j1", "doc_ch");
+    }
+
+    @Test
     void jdWithNoSkillsStillEvaluates() {
         jd = new JdProfile("Generalist", "unknown", null, null, List.of(), List.of(), List.of(), List.of());
 

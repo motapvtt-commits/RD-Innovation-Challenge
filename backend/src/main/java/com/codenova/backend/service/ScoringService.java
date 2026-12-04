@@ -26,6 +26,15 @@ public class ScoringService {
         this.matcher = matcher;
     }
 
+    /**
+     * Whether the CV is in the job's field, so its years of experience count: it shows one of the JD's skills, or one
+     * of its skills shares a technical domain with them. A JD without skills puts every CV in the field.
+     */
+    public boolean inField(CvProfile cv, String cvText, JdProfile jd) {
+        List<String> names = jd.skills().stream().map(JdSkill::name).toList();
+        return names.isEmpty() || names.stream().anyMatch(n -> matcher.has(cv, cvText, n)) || matcher.sharesDomain(cv, names);
+    }
+
     /** 100 × (0.55·required coverage + 0.15·preferred coverage + 0.20·experience + 0.10·education). */
     public double score(double reqCov, double prefCov, double exp, double edu) {
         return 100 * (0.55 * reqCov + 0.15 * prefCov + 0.20 * exp + 0.10 * edu);
@@ -65,7 +74,7 @@ public class ScoringService {
         int requiredTotal = matchedRequired.size() + missingRequired.size();
         double reqCov = (double) matchedRequired.size() / Math.max(1, requiredTotal);
         double prefCov = (double) preferredMatched / Math.max(1, preferred);
-        double exp = experienceFactor(cv.totalYearsExperience(), jd.minYearsExperience());
+        double exp = inField(cv, cvText, jd) ? experienceFactor(cv.totalYearsExperience(), jd.minYearsExperience()) : 0;
         double edu = educationFactor(!jd.educationRequirements().isEmpty(), !cv.education().isEmpty());
         double det = Math.round(score(reqCov, prefCov, exp, edu) * 10) / 10.0;
         return new CandidateFacts(candidateId, name, reqCov, prefCov, exp, edu, det, cv.totalYearsExperience(),

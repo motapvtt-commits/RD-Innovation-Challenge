@@ -6,12 +6,14 @@ import com.codenova.backend.fallback.SkillDictionary;
 import org.springframework.stereotype.Component;
 
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 /**
  * Decides whether a CV shows a skill: first by its extracted skills (alias-aware), then by a
@@ -33,6 +35,20 @@ public class SkillMatcher {
             return false;
         }
         return findSkill(cv, skill).isPresent() || firstMention(cvText, skill) >= 0;
+    }
+
+    /**
+     * True when one of the CV's extracted skills is in the same technical domain as one of the given skills. Soft
+     * skills and unknown skills ("Other") never count: they say nothing about the field.
+     */
+    public boolean sharesDomain(CvProfile cv, List<String> skills) {
+        if (cv == null || skills == null) {
+            return false;
+        }
+        Set<String> fields = skills.stream().map(dictionary::domainOf)
+                .filter(d -> !SkillDictionary.OTHER_DOMAIN.equals(d) && !SkillDictionary.SOFT_DOMAIN.equals(d))
+                .collect(Collectors.toSet());
+        return cv.skills().stream().map(s -> dictionary.domainOf(s.name())).anyMatch(fields::contains);
     }
 
     /** The CV's extracted skill with the same normalized name, if any. */

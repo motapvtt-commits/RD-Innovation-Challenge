@@ -83,6 +83,56 @@ class ScoringServiceTest {
         assertThat(scoring.facts("doc_a", "A", cv, "", jd).edu()).isEqualTo(1.0);
     }
 
+    private static final JdProfile BACKEND_JD = new JdProfile("Role", "senior", null, 5.0,
+            List.of(new JdSkill("Java", "language", "required"), new JdSkill("AWS", "cloud", "required"),
+                    new JdSkill("Communication", "soft_skill", "preferred")),
+            List.of(), List.of(), List.of());
+
+    private static CvProfile cvWith(double years, String... skills) {
+        return new CvProfile("X", null, years,
+                java.util.Arrays.stream(skills).map(s -> new CvSkill(s, "other", null, "")).toList(),
+                List.of(), List.of(), List.of(), "");
+    }
+
+    @Test
+    void experienceOutsideTheFieldDoesNotCount() {
+        CandidateFacts chef = scoring.facts("doc_c", "Chef", cvWith(7, "Chocolate tempering", "Menu costing"),
+                "Pastry chef for seven years.", BACKEND_JD);
+
+        assertThat(chef.exp()).isZero();
+        assertThat(chef.deterministicScore()).isEqualTo(10.0);
+    }
+
+    @Test
+    void adjacentFieldKeepsExperience() {
+        // Python is not asked for, but it is in the same Backend Development domain as Java
+        CandidateFacts junior = scoring.facts("doc_j", "Junior", cvWith(1, "Python"), "Junior developer.", BACKEND_JD);
+
+        assertThat(junior.exp()).isCloseTo(0.2, within(1e-9));
+    }
+
+    @Test
+    void softSkillsAloneAreNotTheField() {
+        CandidateFacts chef = scoring.facts("doc_c", "Chef", cvWith(7, "Teamwork", "Menu costing"),
+                "Pastry chef.", BACKEND_JD);
+
+        assertThat(chef.exp()).isZero();
+    }
+
+    @Test
+    void holdingAnyJdSkillKeepsExperience() {
+        CandidateFacts c = scoring.facts("doc_x", "X", cvWith(5, "Menu costing"), "Hosted the site on AWS.", BACKEND_JD);
+
+        assertThat(c.exp()).isEqualTo(1.0);
+    }
+
+    @Test
+    void jdWithoutSkillsKeepsExperience() {
+        JdProfile jd = new JdProfile("Role", "mid", null, 5.0, List.of(), List.of(), List.of(), List.of());
+
+        assertThat(scoring.facts("doc_x", "X", cvWith(4, "Menu costing"), "", jd).exp()).isCloseTo(0.8, within(1e-9));
+    }
+
     private static ScoredCandidate scored(String id, int finalScore, double reqCov, Double years) {
         CandidateFacts facts = new CandidateFacts(id, id, reqCov, 0, 1, 1, 50.0, years, List.of(), List.of(), 3);
         return new ScoredCandidate(facts, null, finalScore, List.of(), List.of(), "");

@@ -88,7 +88,7 @@ public class GapAnalysisService {
         }
 
         GapAnalysisOut result = reconcile(out, cv, cvText, jd, warnings);
-        int score = matchScore(result, cv, jd);
+        int score = matchScore(result, cv, cvText, jd);
         String summary = result.summary().isBlank() ? defaultSummary(result, jd) : result.summary();
         String id = Ids.newId("ana");
         AnalysisResponse response = new AnalysisResponse(id, title(jd), score, summary, result.have(), result.missing(),
@@ -177,10 +177,11 @@ public class GapAnalysisService {
         }
     }
 
-    private int matchScore(GapAnalysisOut result, CvProfile cv, JdProfile jd) {
+    private int matchScore(GapAnalysisOut result, CvProfile cv, String cvText, JdProfile jd) {
         double required = coverage(result, jd, "required");
         double preferred = coverage(result, jd, "preferred");
-        double experience = scoring.experienceFactor(cv.totalYearsExperience(), jd.minYearsExperience());
+        double experience = scoring.inField(cv, cvText, jd)
+                ? scoring.experienceFactor(cv.totalYearsExperience(), jd.minYearsExperience()) : 0;
         double education = scoring.educationFactor(!jd.educationRequirements().isEmpty(),
                 result.have().stream().anyMatch(i -> "education".equals(i.type())));
         return (int) Math.round(scoring.score(required, preferred, experience, education));

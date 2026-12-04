@@ -29,7 +29,7 @@ public class SkillDictionary {
     private static final String AI = "AI & Machine Learning";
     private static final String SECURITY = "Security";
     private static final String TESTING = "Testing & Quality";
-    private static final String SOFT = "Soft Skills";
+    public static final String SOFT_DOMAIN = "Soft Skills";
 
     private final List<SkillEntry> entries;
     private final Map<String, SkillEntry> byKey = new HashMap<>();
@@ -104,13 +104,13 @@ public class SkillDictionary {
         add(all, TESTING, "tool", "JUnit|junit5|junit 5", "Mockito", "Selenium", "Cypress", "Jest", "Playwright",
                 "Postman", "pytest", "JMeter|apache jmeter", "SonarQube");
 
-        add(all, SOFT, "soft_skill", "Communication|communication skills", "Teamwork|team player|collaboration",
+        add(all, SOFT_DOMAIN, "soft_skill", "Communication|communication skills", "Teamwork|team player|collaboration",
                 "Leadership|team leadership", "Problem Solving|problem-solving", "Time Management",
                 "Mentoring|mentorship|coaching", "Stakeholder Management", "Critical Thinking", "Adaptability",
                 "Presentation Skills|presentations", "Technical Writing|documentation");
-        add(all, SOFT, "methodology", "Agile|agile methodologies|agile development", "Scrum", "Kanban",
+        add(all, SOFT_DOMAIN, "methodology", "Agile|agile methodologies|agile development", "Scrum", "Kanban",
                 "Project Management");
-        add(all, SOFT, "tool", "Jira", "Confluence");
+        add(all, SOFT_DOMAIN, "tool", "Jira", "Confluence");
 
         for (SkillEntry entry : all) {
             String key = keyOf(entry.name());

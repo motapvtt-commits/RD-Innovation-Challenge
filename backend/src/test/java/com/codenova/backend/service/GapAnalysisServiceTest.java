@@ -201,6 +201,20 @@ class GapAnalysisServiceTest {
     }
 
     @Test
+    void experienceOutsideTheJobsFieldEarnsNoCredit() {
+        jd = new JdProfile("Frontend Engineer", "mid", null, 2.0,
+                List.of(new JdSkill("React", "framework", "required"), new JdSkill("TypeScript", "language", "required")),
+                List.of(), List.of(), List.of());
+        model(List.of(), List.of(new MissingItem("React", "skill", "required", "high", "x"),
+                new MissingItem("TypeScript", "skill", "required", "high", "y")));
+
+        AnalysisResponse r = service.analyze(request);
+
+        // 4 years of Python backend work earn no experience credit for a frontend role: 100 * (0.10 * 1) = 10
+        assertThat(r.matchScore()).isEqualTo(10);
+    }
+
+    @Test
     void jdWithNoSkillsStillAnalyzes() {
         jd = new JdProfile("Generalist", "unknown", null, null, List.of(), List.of(), List.of(), List.of());
         model(List.of(), List.of());
