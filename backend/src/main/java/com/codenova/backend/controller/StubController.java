@@ -20,16 +20,6 @@ import java.nio.charset.StandardCharsets;
 @RestController
 public class StubController {
 
-    @PostMapping("/api/recruiter/evaluations")
-    ResponseEntity<String> evaluate() {
-        return stub("evaluation.json", HttpStatus.CREATED);
-    }
-
-    @GetMapping("/api/recruiter/evaluations/{id}")
-    ResponseEntity<String> evaluation(@PathVariable String id) {
-        return stub("evaluation.json", HttpStatus.OK);
-    }
-
     @PostMapping("/api/recruiter/evaluations/{id}/graph")
     ResponseEntity<String> buildGraph(@PathVariable String id) {
         return stub("graph.json", HttpStatus.CREATED);

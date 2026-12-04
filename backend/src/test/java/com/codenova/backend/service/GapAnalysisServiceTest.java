@@ -72,7 +72,7 @@ class GapAnalysisServiceTest {
         analyses = mock(AnalysisRepository.class);
         SkillDictionary dictionary = new SkillDictionary();
         SkillMatcher matcher = new SkillMatcher(dictionary);
-        service = new GapAnalysisService(documents, extraction, llm, analyses, new ScoringService(),
+        service = new GapAnalysisService(documents, extraction, llm, analyses, new ScoringService(matcher),
                 new FallbackGap(matcher), matcher, dictionary, json);
 
         Document cvDoc = new Document("doc_cv", DocumentKind.CV, "cv.txt", CV_TEXT, "h1");
