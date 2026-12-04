@@ -91,7 +91,9 @@ Identical requests are answered from the `llm_cache` table without calling the m
 4. Extracts the JSON object (strips think blocks, code fences and prose; tolerates trailing commas and single quotes),
    maps it to a Java record and validates it with Jakarta Bean Validation.
 5. On invalid output it **re-prompts with the error** (the repair counts as an attempt). On transport errors it
-   **retries** after 1 s and 2 s. Configuration errors (401/403/404) are not retried.
+   **retries** after 1 s and 2 s. Configuration errors (401/403/404) are not retried. One call never runs past
+   **4 minutes**: an attempt starts only if it could finish (at its full 120 s timeout) within that budget, so a
+   call that timed out once is not retried.
 6. On success the result is cached. After 3 failed attempts the caller builds a **rule-based fallback** instead:
    an LLM failure is never an HTTP error.
 
@@ -102,7 +104,7 @@ slots, and graph relations must connect known skills.
 | Failure | Detection | Handling | User sees |
 |---|---|---|---|
 | Endpoint down, refused, DNS | transport exception | retry ×3 with backoff, then the circuit opens for 60 s | Rule-based results, `meta.source = "fallback"` and a warning |
-| Timeout (120 s) | read timeout | retry, then fallback | Same |
+| Timeout (120 s) | read timeout | no retry once the 4-minute budget cannot fit another attempt, then fallback | Same |
 | 429 / 5xx | status code | retry with backoff, then fallback | Same |
 | 401 / 403 / 404 | status code | no retry (configuration error) | Same; `/api/health/llm` shows `misconfigured` |
 | Fences, prose or think blocks around JSON | JSON extractor | stripped locally | Normal result |

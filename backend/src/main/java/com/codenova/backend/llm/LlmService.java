@@ -14,6 +14,7 @@ import tools.jackson.databind.JsonNode;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.time.Clock;
 import java.time.Duration;
 import java.util.HexFormat;
 import java.util.List;
@@ -34,6 +35,8 @@ public class LlmService {
 
     static final int MAX_ECHO_CHARS = 6000;
     static final int MAX_REASON_CHARS = 400;
+    /** Total time one call may take (EXECUTION_PLAN §4.9): no attempt starts that could end later than this. */
+    static final Duration BUDGET = Duration.ofMinutes(4);
 
     private final LlmClient client;
     private final PromptRegistry prompts;
@@ -43,10 +46,12 @@ public class LlmService {
     private final Validator validator;
     private final Sleeper sleeper;
     private final LlmProperties props;
+    private final Clock clock;
     private final Semaphore permits;
 
     public LlmService(LlmClient client, PromptRegistry prompts, JsonExtractor extractor, CircuitBreaker breaker,
-                      LlmCacheRepository cache, Validator validator, Sleeper sleeper, LlmProperties props) {
+                      LlmCacheRepository cache, Validator validator, Sleeper sleeper, LlmProperties props,
+                      Clock clock) {
         this.client = client;
         this.prompts = prompts;
         this.extractor = extractor;
@@ -55,6 +60,7 @@ public class LlmService {
         this.validator = validator;
         this.sleeper = sleeper;
         this.props = props;
+        this.clock = clock;
         this.permits = new Semaphore(Math.max(1, props.maxConcurrency()), true);
     }
 
@@ -75,6 +81,7 @@ public class LlmService {
         }
 
         long started = System.nanoTime();
+        long startedAt = clock.millis();
         int maxAttempts = Math.max(1, props.maxRetries());
         List<ChatMessage> base = List.of(ChatMessage.system(spec.system()), ChatMessage.user(user));
         List<ChatMessage> messages = base;
@@ -99,10 +106,11 @@ public class LlmService {
                 breaker.recordFailure();
                 lastTransport = transport;
                 logAttempt(task, transport.kind().name().toLowerCase(), attempt, attemptStarted);
-                if (!transport.retryable() || attempt >= maxAttempts) {
+                Duration backoff = Duration.ofSeconds(1L << (attempt - 1));
+                if (!transport.retryable() || attempt >= maxAttempts || !roomForAttempt(startedAt, backoff)) {
                     break;
                 }
-                sleeper.sleep(Duration.ofSeconds(1L << (attempt - 1)));
+                sleeper.sleep(backoff);
                 if (!breaker.allowRequest()) {
                     break;
                 }
@@ -125,6 +133,9 @@ public class LlmService {
                         ChatMessage.user("Your previous reply could not be used: "
                                 + truncate(invalid.getMessage(), MAX_REASON_CHARS)
                                 + "\nReply again with ONLY the corrected JSON object that matches the schema. No other text."));
+                if (!roomForAttempt(startedAt, Duration.ZERO)) {
+                    break;
+                }
             }
         }
 
@@ -193,6 +204,12 @@ public class LlmService {
 
     private static void logAttempt(Task task, String outcome, int attempt, long startedNanos) {
         log.info("llm task={} outcome={} attempt={} ms={}", task.cacheTag(), outcome, attempt, elapsedMs(startedNanos));
+    }
+
+    /** Whether another attempt, after the backoff and at its full timeout, would still end within the budget. */
+    private boolean roomForAttempt(long startedAtMillis, Duration backoff) {
+        long worstEnd = clock.millis() - startedAtMillis + backoff.toMillis() + props.timeoutSeconds() * 1000L;
+        return worstEnd <= BUDGET.toMillis();
     }
 
     private static long elapsedMs(long startedNanos) {

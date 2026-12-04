@@ -36,6 +36,7 @@ class LlmServiceTest {
     private LlmCacheRepository cache;
     private final List<Duration> sleeps = new ArrayList<>();
     private LlmService service;
+    private final MutableClock clock = new MutableClock();
 
     @BeforeEach
     void setUp() {
@@ -44,8 +45,11 @@ class LlmServiceTest {
         when(cache.findById(anyString())).thenReturn(Optional.empty());
         LlmProperties props = new LlmProperties("http://llm.test/api/chat", "gemma4:26b", "", 120, 3, 2, 16384);
         service = new LlmService(client, new PromptRegistry(), new JsonExtractor(),
-                new CircuitBreaker(3, Duration.ofSeconds(60), new MutableClock()), cache,
-                Validation.buildDefaultValidatorFactory().getValidator(), sleeps::add, props);
+                new CircuitBreaker(3, Duration.ofSeconds(60), clock), cache,
+                Validation.buildDefaultValidatorFactory().getValidator(), d -> {
+                    sleeps.add(d);
+                    clock.advance(d);
+                }, props, clock);
     }
 
     private static LlmException unavailable() {
@@ -155,5 +159,51 @@ class LlmServiceTest {
                 .hasMessage("circuit open")
                 .extracting("kind").isEqualTo(LlmException.Kind.UNAVAILABLE);
         verify(client, times(3)).chat(anyList(), any(), anyDouble());
+    }
+
+    @Test
+    void slowTimeoutIsNotRetriedPastTheBudget() {
+        when(client.chat(anyList(), any(), anyDouble())).thenAnswer(inv -> {
+            clock.advance(Duration.ofSeconds(120));
+            throw new LlmException(LlmException.Kind.UNAVAILABLE, "read timeout", 0);
+        });
+
+        // 120 s used; another attempt could end at 120 + 1 + 120 = 241 s, past the 240 s budget
+        assertThatThrownBy(() -> service.callJson(Task.GAP_ANALYSIS, "user text", Probe.class, false))
+                .isInstanceOf(LlmException.class)
+                .satisfies(e -> assertThat(((LlmException) e).attempts()).isEqualTo(1));
+        verify(client, times(1)).chat(anyList(), any(), anyDouble());
+        assertThat(sleeps).isEmpty();
+    }
+
+    @Test
+    void slowInvalidReplyIsNotRepairedPastTheBudget() {
+        when(client.chat(anyList(), any(), anyDouble())).thenAnswer(inv -> {
+            clock.advance(Duration.ofSeconds(130));
+            return "I cannot help";
+        });
+
+        assertThatThrownBy(() -> service.callJson(Task.GAP_ANALYSIS, "user text", Probe.class, false))
+                .isInstanceOf(LlmException.class)
+                .satisfies(e -> {
+                    LlmException ex = (LlmException) e;
+                    assertThat(ex.kind()).isEqualTo(LlmException.Kind.INVALID_OUTPUT);
+                    assertThat(ex.attempts()).isEqualTo(1);
+                });
+    }
+
+    @Test
+    void retriesWhileTheBudgetAllows() {
+        when(client.chat(anyList(), any(), anyDouble()))
+                .thenAnswer(inv -> {
+                    clock.advance(Duration.ofSeconds(60));
+                    throw unavailable();
+                })
+                .thenThrow(unavailable())
+                .thenReturn("{\"summary\":\"x\"}");
+
+        LlmResult<Probe> result = service.callJson(Task.GAP_ANALYSIS, "user text", Probe.class, false);
+
+        assertThat(result.meta().attempts()).isEqualTo(3);
     }
 }
