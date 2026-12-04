@@ -1,6 +1,0 @@
-{ "roadmapId": "rdm_90a1", "analysisId": "ana_21c9", "timeframeWeeks": 12, "timeframeLabel": "3 months", "hoursPerWeek": 10,
-  "phases": [ { "slot": 1, "startWeek": 1, "endWeek": 2, "title": "Cloud foundations on AWS",
-      "focusSkills": ["AWS"], "objectives": ["..."], "activities": ["..."],
-      "resources": [ { "name": "AWS Skill Builder", "type": "course" } ], "milestone": "..." } ],
-  "finalOutcome": "...",
-  "meta": { "source": "llm", "attempts": 1, "durationMs": 30000, "warnings": [] } }
