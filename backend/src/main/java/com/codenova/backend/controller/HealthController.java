@@ -1,5 +1,7 @@
 package com.codenova.backend.controller;
 
+import com.codenova.backend.dto.LlmHealthResponse;
+import com.codenova.backend.service.LlmHealthService;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -13,9 +15,11 @@ import java.util.Map;
 public class HealthController {
 
     private final JdbcTemplate jdbc;
+    private final LlmHealthService llmHealth;
 
-    public HealthController(JdbcTemplate jdbc) {
+    public HealthController(JdbcTemplate jdbc, LlmHealthService llmHealth) {
         this.jdbc = jdbc;
+        this.llmHealth = llmHealth;
     }
 
     /** Always 200, so the frontend can show a degraded state instead of an error. */
@@ -27,5 +31,10 @@ public class HealthController {
         } catch (DataAccessException ex) {
             return Map.of("status", "degraded", "database", "down");
         }
+    }
+
+    @GetMapping("/llm")
+    public LlmHealthResponse llm() {
+        return llmHealth.check();
     }
 }

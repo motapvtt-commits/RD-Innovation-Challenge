@@ -1,5 +1,7 @@
 package com.codenova.backend.controller;
 
+import com.codenova.backend.dto.LlmHealthResponse;
+import com.codenova.backend.service.LlmHealthService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -21,6 +23,17 @@ class HealthControllerTest {
 
     @MockitoBean
     JdbcTemplate jdbc;
+
+    @MockitoBean
+    LlmHealthService llmHealth;
+
+    @Test
+    void llmHealthReturnsStatus() throws Exception {
+        when(llmHealth.check()).thenReturn(new LlmHealthResponse("ok", "gemma4:26b", 2300L));
+        mvc.perform(get("/api/health/llm"))
+                .andExpect(status().isOk())
+                .andExpect(content().json("{\"status\":\"ok\",\"model\":\"gemma4:26b\",\"latencyMs\":2300}"));
+    }
 
     @Test
     void okWhenDatabaseAnswers() throws Exception {

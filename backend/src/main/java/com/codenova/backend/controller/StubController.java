@@ -20,11 +20,6 @@ import java.nio.charset.StandardCharsets;
 @RestController
 public class StubController {
 
-    @GetMapping("/api/health/llm")
-    ResponseEntity<String> llmHealth() {
-        return stub("health-llm.json", HttpStatus.OK);
-    }
-
     @PostMapping("/api/documents/{id}/extract")
     ResponseEntity<String> extract(@PathVariable String id) {
         return stub("extract.json", HttpStatus.OK);
